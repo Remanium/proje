@@ -9,8 +9,8 @@
       .hidden { display: none !important; }
       #app { opacity: 0; transition: opacity 0.22s ease-out; }
     </style>
-    <script type="module" crossorigin src="./assets/index-CgHXCfQ9.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BWGmniIr.css">
+    <script type="module" crossorigin src="./assets/index-BHo1zrEm.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-cg8NRM26.css">
   </head>
   <body class="m-0 overflow-hidden bg-[#26211B] text-[#E8DEC8] select-none font-serif">
     <div id="app" class="relative w-screen h-screen">
@@ -159,6 +159,14 @@
           >
             Başlat
           </button>
+
+          <p
+            id="start-locked-note"
+            class="hidden text-[11px] italic text-[#E8DEC8]/75 tracking-wide -mt-2 max-w-xs"
+            style="text-shadow: 0 1px 6px rgba(10, 7, 5, 0.95);"
+          >
+            Kayıtları silgiyle silerek yeniden başlayabilirsin.
+          </p>
 
           <button
             id="btn-leaderboard"
@@ -660,6 +668,97 @@
               class="menu-banner-btn cursor-pointer px-6 py-1.5 text-[#E8DEC8]/90 font-semibold text-sm tracking-[0.12em]"
             >
               Başlangıç Ekranı
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Secret Ending: Boxer'ın Vicdanı Overlay -->
+      <div
+        id="conscience-overlay"
+        class="fixed inset-0 hidden flex-col justify-between z-40 pointer-events-none"
+      >
+        <!-- Top Thought Bubble -->
+        <div
+          id="conscience-bubble-wrap"
+          class="relative z-20 w-full max-w-2xl mx-auto px-4 pt-6 flex flex-col items-center hidden pointer-events-auto"
+        >
+          <div class="thought-bubble relative w-full bg-[#ddd1b8]/92 text-[#1f1914] border-2 border-[#3b2f23]/80 rounded-[999px] shadow-2xl px-8 py-4 sm:px-10 sm:py-5">
+            <div class="text-center mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-[0.26em] text-[#4e3928]">
+                Boxer'ın Vicdanı
+              </span>
+            </div>
+            <p
+              id="conscience-text"
+              class="bubble-text text-sm sm:text-base leading-snug font-semibold text-center min-h-[2.4rem]"
+            ></p>
+            <div class="mt-2 flex justify-center">
+              <button
+                id="btn-conscience-next"
+                class="cursor-pointer px-3.5 py-0.5 rounded-full bg-[#26211B] text-[#E8DEC8] text-[11px] font-bold tracking-wide hover:bg-[#4e3928] transition"
+              >
+                İleri →
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-col items-center gap-1 mt-1 pointer-events-none">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#ddd1b8]/92 border-2 border-[#3b2f23]/80 shadow"></span>
+            <span class="w-2 h-2 rounded-full bg-[#ddd1b8]/88 border-2 border-[#3b2f23]/80 shadow -translate-x-1.5"></span>
+          </div>
+        </div>
+
+        <!-- 3-Way Split Screen Choice (Left: Çiftliğe Dön | Center: Yürümeye Devam Et | Right: Çiftliğe Dön) -->
+        <div
+          id="conscience-choices"
+          class="fixed inset-0 hidden grid grid-cols-3 z-30 pointer-events-auto"
+        >
+          <button
+            data-choice="return"
+            class="conscience-choice-btn cursor-pointer h-full w-full flex items-center justify-center px-4 text-center bg-black/45 hover:bg-[#6b2620]/55 border-r border-white/15 transition duration-300"
+          >
+            <span class="text-lg sm:text-2xl font-semibold tracking-wider text-white/90" style="text-shadow: 0 2px 14px rgba(0,0,0,0.95);">
+              Çiftliğe Dön
+            </span>
+          </button>
+          <button
+            data-choice="walk"
+            class="conscience-choice-btn cursor-pointer h-full w-full flex items-center justify-center px-4 text-center bg-black/20 hover:bg-white/12 border-r border-white/15 transition duration-300"
+          >
+            <span class="text-xl sm:text-3xl font-bold tracking-wider text-[#f3e7ce]" style="text-shadow: 0 2px 18px rgba(0,0,0,0.95);">
+              Yürümeye Devam Et
+            </span>
+          </button>
+          <button
+            data-choice="return"
+            class="conscience-choice-btn cursor-pointer h-full w-full flex items-center justify-center px-4 text-center bg-black/45 hover:bg-[#6b2620]/55 transition duration-300"
+          >
+            <span class="text-lg sm:text-2xl font-semibold tracking-wider text-white/90" style="text-shadow: 0 2px 14px rgba(0,0,0,0.95);">
+              Çiftliğe Dön
+            </span>
+          </button>
+        </div>
+
+        <!-- Smooth Black Curtain for Secret Ending -->
+        <div
+          id="conscience-black"
+          class="fixed inset-0 bg-black opacity-0 pointer-events-none transition-opacity duration-[3500ms] ease-in-out z-40 flex flex-col items-center justify-center px-6 text-center"
+        >
+          <div id="conscience-mistake" class="hidden text-2xl sm:text-3xl font-semibold text-white tracking-wide">
+            Büyük bir hata yaptın.
+          </div>
+          <div id="conscience-victory" class="hidden flex-col items-center gap-4">
+            <div
+              class="text-3xl sm:text-4xl font-bold uppercase tracking-[0.22em] text-[#f3d69d]"
+              style="text-shadow: 0 2px 14px rgba(10, 7, 5, 0.95);"
+            >
+              Vicdanın Zaferi
+            </div>
+            <button
+              id="btn-conscience-menu"
+              class="menu-banner-btn cursor-pointer mt-4 px-7 py-2 text-[#E8DEC8] font-semibold text-sm tracking-[0.14em]"
+            >
+              Başlangıca Dön
             </button>
           </div>
         </div>
