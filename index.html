@@ -9,8 +9,8 @@
       .hidden { display: none !important; }
       #app { opacity: 0; transition: opacity 0.22s ease-out; }
     </style>
-    <script type="module" crossorigin src="./assets/index-CaE619rn.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C8fiR_dS.css">
+    <script type="module" crossorigin src="./assets/index-B5dhhRnh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cy_EtGK0.css">
   </head>
   <body class="m-0 overflow-hidden bg-[#26211B] text-[#E8DEC8] select-none font-serif">
     <div id="app" class="relative w-screen h-screen">
@@ -99,11 +99,17 @@
         </div>
       </div>
 
-      <!-- Hit Flash Overlay -->
+      <!-- Stronger Red Damage Vignette -->
       <div
         id="damage-vignette"
         class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
-        style="background: radial-gradient(circle, transparent 48%, rgba(140, 59, 50, 0.72) 100%);"
+        style="background: radial-gradient(circle, rgba(140, 26, 20, 0.22) 20%, rgba(155, 24, 18, 0.62) 60%, rgba(165, 18, 14, 0.96) 100%);"
+      ></div>
+
+      <!-- Full-Screen Crimson Death Flash (fades out after ~0.55s) -->
+      <div
+        id="death-flash"
+        class="pointer-events-none fixed inset-0 bg-[#8a1210] opacity-0 transition-opacity duration-500 ease-out z-20"
       ></div>
 
       <!-- Start Screen (WebGL living-painting login screen) -->
