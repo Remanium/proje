@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hayvan Çiftliği</title>
+    <style>
+      html, body { margin: 0; padding: 0; overflow: hidden; background: #26211B; }
+      .hidden { display: none !important; }
+      #app { opacity: 0; transition: opacity 0.22s ease-out; }
+    </style>
+    <script type="module" crossorigin src="./assets/index-DCwM1UI8.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C8fiR_dS.css">
+  </head>
+  <body class="m-0 overflow-hidden bg-[#26211B] text-[#E8DEC8] select-none font-serif">
+    <div id="app" class="relative w-screen h-screen">
+      <canvas id="game-canvas" class="block w-full h-full"></canvas>
+
+      <!-- Crosshair -->
+      <div
+        id="crosshair"
+        class="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden"
+      >
+        <div class="w-4 h-4 rounded-full border-2 border-[#E8DEC8]/80 shadow-[0_0_6px_rgba(38,33,27,0.9)] flex items-center justify-center">
+          <div class="w-1 h-1 rounded-full bg-[#C89B54]"></div>
+        </div>
+      </div>
+
+      <!-- Top HUD -->
+      <div
+        id="hud"
+        class="pointer-events-none fixed inset-x-0 top-0 p-4 flex items-start justify-between gap-4 hidden"
+      >
+        <!-- Pigs counter -->
+        <div class="bg-[#26211B]/85 border-2 border-[#8C3B32] px-4 py-2 rounded shadow-lg min-w-[160px]">
+          <div class="text-[11px] uppercase tracking-widest text-[#C89B54]">Domuzlar</div>
+          <div class="flex items-baseline gap-2">
+            <span id="pigs-alive" class="text-2xl font-bold text-[#E8DEC8]">0</span>
+            <span id="pigs-total" class="text-xs text-[#E8DEC8]/60">/ 0 ayakta</span>
+          </div>
+          <div class="mt-1 h-1.5 w-full bg-[#E8DEC8]/15 rounded overflow-hidden">
+            <div id="pigs-bar" class="h-full bg-[#8C3B32] transition-all duration-150" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Center battle status -->
+        <div class="bg-[#26211B]/80 border border-[#C89B54]/60 px-4 py-1.5 rounded text-center shadow">
+          <div class="text-[11px] uppercase tracking-[0.2em] text-[#C89B54]">Meydan Savaşı</div>
+          <div id="battle-timer" class="text-lg font-mono text-[#E8DEC8]">00:00</div>
+        </div>
+
+        <!-- Farmers counter -->
+        <div class="bg-[#26211B]/85 border-2 border-[#5A6643] px-4 py-2 rounded shadow-lg min-w-[160px] text-right">
+          <div class="text-[11px] uppercase tracking-widest text-[#C89B54]">Çiftçiler</div>
+          <div class="flex items-baseline justify-end gap-2">
+            <span id="farmers-alive" class="text-2xl font-bold text-[#E8DEC8]">0</span>
+            <span id="farmers-total" class="text-xs text-[#E8DEC8]/60">/ 0 ayakta</span>
+          </div>
+          <div class="mt-1 h-1.5 w-full bg-[#E8DEC8]/15 rounded overflow-hidden">
+            <div id="farmers-bar" class="h-full bg-[#5A6643] transition-all duration-150 ml-auto" style="width: 100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD (Boxer HP + Kick cooldown + controls hint) -->
+      <div
+        id="player-hud"
+        class="pointer-events-none fixed inset-x-0 bottom-0 p-4 flex items-end justify-between gap-4 hidden"
+      >
+        <div class="px-1 py-1 w-[290px] flex items-center gap-3">
+          <img
+            src="./assets/portrait-boxer.jpg"
+            alt="Boxer"
+            class="w-14 h-14 rounded object-cover shrink-0 shadow-[0_3px_12px_rgba(0,0,0,0.85)]"
+          />
+          <div class="flex-1 min-w-0" style="text-shadow: 0 1px 6px rgba(10, 8, 6, 0.95);">
+            <div class="flex items-center justify-between text-xs uppercase tracking-wider mb-1">
+              <span class="text-[#f3d69d] font-bold">Boxer (Sen)</span>
+              <span id="boxer-hp-text" class="text-white font-mono">200 / 200</span>
+            </div>
+            <div class="h-2.5 w-full bg-black/35 rounded-full overflow-hidden shadow">
+              <div id="boxer-hp-bar" class="h-full bg-[#C89B54] transition-all duration-100" style="width: 100%"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] text-white/85">
+              <span>Çifte Saldırısı</span>
+              <span id="kick-status" class="text-[#f3d69d] font-bold">HAZIR</span>
+            </div>
+            <div class="mt-1 h-1.5 w-full bg-black/35 rounded-full overflow-hidden shadow">
+              <div id="kick-bar" class="h-full bg-white transition-all duration-75" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#26211B]/75 border border-[#8B6A42]/60 px-3 py-2 rounded text-[11px] text-[#E8DEC8]/85 leading-relaxed text-right">
+          <div><strong class="text-[#C89B54]">WASD</strong> — Yürü</div>
+          <div><strong class="text-[#C89B54]">Fare</strong> — Etrafa bak</div>
+          <div><strong class="text-[#C89B54]">Sol Tık</strong> — Güçlü Çifte</div>
+          <div><strong class="text-[#C89B54]">ESC</strong> — İmleci bırak</div>
+        </div>
+      </div>
+
+      <!-- Hit Flash Overlay -->
+      <div
+        id="damage-vignette"
+        class="pointer-events-none fixed inset-0 opacity-0 transition-opacity duration-150"
+        style="background: radial-gradient(circle, transparent 48%, rgba(140, 59, 50, 0.72) 100%);"
+      ></div>
+
+      <!-- Start Screen (WebGL living-painting login screen) -->
+      <div
+        id="overlay-start"
+        class="fixed inset-0 flex flex-col items-center justify-center p-6 overflow-hidden bg-cover bg-center"
+        style="background-image: url('./assets/start-bg.jpg');"
+      >
+        <!-- Single-pass WebGL shader canvas (seamless sway, clouds, leaves, parallax) -->
+        <canvas
+          id="start-fx-canvas"
+          class="pointer-events-none absolute inset-0 w-full h-full"
+        ></canvas>
+
+        <div id="music-control" class="music-control fixed right-5 top-5 z-30 flex flex-col items-end">
+          <button
+            id="btn-music-toggle"
+            class="cursor-pointer text-white text-xs font-bold tracking-wider flex items-center gap-1.5 opacity-90 hover:opacity-100 transition"
+            style="text-shadow: 0 1px 6px rgba(14, 10, 8, 0.9);"
+            title="Müziği / sesi aç veya kapat"
+          >
+            <span id="music-icon">♪</span>
+            <span id="music-label">Müzik Açık</span>
+          </button>
+          <div class="music-slider-wrap pt-2">
+            <input
+              id="music-volume"
+              type="range"
+              min="0"
+              max="100"
+              value="60"
+              aria-label="Müzik sesi"
+              class="music-slider cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center gap-4 text-center">
+          <h1 class="title-floating title-aged text-5xl sm:text-6xl font-bold tracking-wider mb-2">
+            Hayvan Çiftliği
+          </h1>
+
+          <button
+            id="btn-start"
+            class="menu-banner-btn cursor-pointer mt-4 w-80 py-2.5 text-[#E8DEC8] font-bold text-2xl tracking-[0.1em]"
+          >
+            Başlat
+          </button>
+
+          <button
+            id="btn-leaderboard"
+            class="menu-banner-btn cursor-pointer w-80 py-2 text-[#E8DEC8]/90 font-semibold text-base tracking-[0.08em]"
+          >
+            Başarı Sıralaması
+          </button>
+        </div>
+      </div>
+
+      <!-- Vintage Illustrated Wooden Noticeboard (Difficulty Selection) -->
+      <div
+        id="overlay-difficulty"
+        class="fixed inset-0 bg-[#120d09]/78 backdrop-blur-[2px] hidden items-center justify-center p-4 sm:p-8 z-30"
+      >
+        <div class="relative w-full max-w-4xl aspect-video rounded-sm overflow-hidden shadow-[0_28px_70px_rgba(0,0,0,0.85)]">
+          <img
+            src="./assets/difficulty-board.jpg"
+            alt="Zorluk Seçimi Panosu"
+            class="absolute inset-0 w-full h-full object-cover select-none pointer-events-none"
+          />
+
+          <!-- Close (×) Button -->
+          <button
+            id="btn-diff-back"
+            aria-label="Kapat"
+            class="cursor-pointer absolute right-[5.2%] top-[7.5%] w-9 h-9 flex items-center justify-center rounded-full text-2xl font-bold text-[#e8dcc4]/85 hover:text-white hover:bg-black/25 transition leading-none z-20"
+          >
+            ×
+          </button>
+
+          <!-- Subtle Vintage Title Overlay on Top Dark Wood -->
+          <h2
+            class="absolute inset-x-0 top-[15%] text-center text-2xl sm:text-4xl font-semibold text-[#ede2cc]/90 tracking-[0.14em] pointer-events-none"
+            style="text-shadow: 0 2px 10px rgba(8, 5, 3, 0.9);"
+          >
+            Zorluk Seçimi
+          </h2>
+
+          <!-- Left Parchment Note: Kolay -->
+          <button
+            class="diff-btn vintage-note-hotspot cursor-pointer absolute left-[10.5%] top-[34%] w-[24.5%] h-[49%] flex flex-col items-center justify-center px-3 text-center"
+            data-diff="easy"
+          >
+            <div class="vintage-note-title text-xl sm:text-2xl font-bold">Kolay</div>
+            <div class="vintage-note-sub text-[11px] sm:text-xs italic mt-2 leading-snug">
+              Fısıltılar yeter.
+            </div>
+          </button>
+
+          <!-- Center Parchment Note: Orta -->
+          <button
+            class="diff-btn vintage-note-hotspot cursor-pointer absolute left-[38.2%] top-[34.5%] w-[23.2%] h-[49.5%] flex flex-col items-center justify-center px-3 text-center"
+            data-diff="normal"
+          >
+            <div class="vintage-note-title text-xl sm:text-2xl font-bold">Orta</div>
+            <div class="vintage-note-sub text-[11px] sm:text-xs italic mt-2 leading-snug">
+              Söz de gerek, bilek de.
+            </div>
+          </button>
+
+          <!-- Right Parchment Note: Zor -->
+          <button
+            class="diff-btn vintage-note-hotspot cursor-pointer absolute left-[64.5%] top-[33.5%] w-[24.5%] h-[50%] flex flex-col items-center justify-center px-3 text-center"
+            data-diff="hard"
+          >
+            <div class="vintage-note-title text-xl sm:text-2xl font-bold">Zor</div>
+            <div class="vintage-note-sub text-[11px] sm:text-xs italic mt-2 leading-snug">
+              Kan ve çamur.
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Open Two-Page Hardcover Farm Notebook (background stays visible!) -->
+      <div
+        id="overlay-leaderboard"
+        class="fixed inset-0 hidden items-center justify-center p-4 sm:p-8 pointer-events-none z-40"
+      >
+        <div class="notebook-perspective relative max-w-4xl w-full flex items-center justify-center gap-3 pointer-events-auto">
+          <!-- Classic Eraser Button tucked on the Left -->
+          <button
+            id="btn-leaderboard-clear"
+            title="Kayıtları sil"
+            class="eraser-btn cursor-pointer shrink-0 flex flex-col items-center justify-center w-12 h-24 sm:w-14 sm:h-28 rounded-md shadow-2xl border-2 border-[#26211B] transition"
+          >
+            <div class="w-full flex-1 bg-[#e58e9b] rounded-t-sm"></div>
+            <div class="w-full h-9 bg-[#5c7894] border-t-2 border-[#26211B] rounded-b-sm flex items-center justify-center">
+              <span class="text-[9px] font-bold uppercase tracking-widest text-[#E8DEC8] -rotate-90 whitespace-nowrap">SİLGİ</span>
+            </div>
+          </button>
+
+          <!-- Open Hardcover Book -->
+          <div class="book-cover relative flex-1 grid grid-cols-1 md:grid-cols-2 rounded-md p-2.5 sm:p-3.5">
+            <!-- Red Bookmark Ribbon peeking at the bottom center -->
+            <div class="hidden md:block absolute left-1/2 -bottom-4 -translate-x-1/2 w-3.5 h-6 bg-[#8C3B32] shadow-md" style="clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);"></div>
+
+            <!-- Top-right Close (×) Button -->
+            <button
+              id="btn-leaderboard-close"
+              aria-label="Kapat"
+              class="cursor-pointer absolute -right-2 -top-2 z-30 w-9 h-9 flex items-center justify-center rounded-full bg-[#26211B] text-[#E8DEC8] border-2 border-[#C89B54] text-xl font-bold shadow-xl hover:bg-[#8C3B32] transition leading-none"
+            >
+              ×
+            </button>
+
+            <!-- Sweeping Eraser Wipe Effect -->
+            <div id="notebook-eraser-wipe" class="notebook-eraser-wipe pointer-events-none"></div>
+
+            <!-- LEFT PAGE: Leaderboard Records -->
+            <div class="book-page book-page-left relative rounded-l px-5 py-5 sm:px-6 sm:py-6 min-h-[340px] flex flex-col">
+              <div class="flex items-baseline justify-between border-b border-[#8C3B32]/35 pb-1.5 mb-3">
+                <h2 class="text-xl sm:text-2xl font-bold italic text-[#26211B]">Çiftlik Kayıtları</h2>
+                <span class="text-[10px] font-mono text-[#6b5a45]">Sayfa 1</span>
+              </div>
+              <div id="leaderboard-body" class="relative flex-1 text-sm text-[#26211B]/90"></div>
+            </div>
+
+            <!-- RIGHT PAGE: Polaroid + Summary Note + Yellow Pencil -->
+            <div class="book-page book-page-right relative rounded-r px-5 py-5 sm:px-6 sm:py-6 min-h-[340px] flex flex-col items-center justify-between border-t md:border-t-0 md:border-l border-[#3b2d20]/25">
+              <div class="w-full flex items-baseline justify-between border-b border-[#8C3B32]/35 pb-1.5 mb-2">
+                <span class="text-sm font-bold italic text-[#8C3B32]">Hayvan Çiftliği</span>
+                <span class="text-[10px] font-mono text-[#6b5a45]">Sayfa 2</span>
+              </div>
+
+              <!-- Polaroid Photo of Boxer -->
+              <div class="relative bg-[#fffdf8] p-2 pb-5 shadow-lg border border-[#d6ccb4] -rotate-2 my-1">
+                <img
+                  src="./assets/portrait-boxer.jpg"
+                  alt="Boxer"
+                  class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-[1px]"
+                />
+                <div class="text-center text-[11px] italic text-[#3a2f24] mt-1.5 font-semibold">
+                  Boxer
+                </div>
+              </div>
+
+              <div class="w-full text-center mt-2">
+                <p class="text-xs italic text-[#4e3d2c] mb-2">
+                  "Daha çok çalışacağım."
+                </p>
+                <div id="leaderboard-summary" class="text-[11px] font-mono text-[#26211B]/80 bg-[#8B6A42]/10 rounded px-3 py-1.5 inline-block">
+                  Toplam Oyun: 0
+                </div>
+              </div>
+
+              <!-- Decorative Wooden Pencil resting diagonally -->
+              <div class="pointer-events-none hidden sm:flex items-center absolute -right-10 bottom-14 -rotate-[26deg] drop-shadow-lg">
+                <div class="w-0 h-0 border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent border-r-[16px] border-r-[#e8cda0] relative">
+                  <div class="absolute -right-[16px] -top-[2px] w-0 h-0 border-t-[2px] border-t-transparent border-b-[2px] border-b-transparent border-r-[5px] border-r-[#26211B]"></div>
+                </div>
+                <div class="w-28 h-3 bg-[#e6b843] border-y border-[#b5871e]"></div>
+                <div class="w-3 h-3 bg-[#c8c4bc] border-y border-[#777]"></div>
+                <div class="w-4 h-3 bg-[#e58e9b] rounded-r-sm"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Split-Screen In-Game Side Selection (Right-click left/right to choose) -->
+      <div
+        id="ingame-side-select"
+        class="fixed inset-0 hidden z-20 select-none"
+      >
+        <div class="absolute inset-0 grid grid-cols-2">
+          <!-- Left Half: Pigs (Muted Barn Red -> Stronger on Hover) -->
+          <div
+            id="side-half-pigs"
+            class="side-half side-half-pigs relative flex flex-col items-center justify-center p-8 cursor-pointer border-r border-white/25"
+            data-side="pigs"
+          >
+            <div class="text-center pointer-events-none">
+              <div class="text-3xl sm:text-4xl font-bold text-[#f3e7cf] tracking-wide" style="text-shadow: 0 2px 14px rgba(14,10,8,0.92);">
+                Domuzlar
+              </div>
+              <div class="text-xs sm:text-sm text-[#f3e7cf]/80 mt-2" style="text-shadow: 0 1px 8px rgba(14,10,8,0.9);">
+                Napoleon · Snowball · Squealer · Minimus
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Half: Farmers (Muted Pasture Green -> Stronger on Hover) -->
+          <div
+            id="side-half-farmers"
+            class="side-half side-half-farmers relative flex flex-col items-center justify-center p-8 cursor-pointer"
+            data-side="farmers"
+          >
+            <div class="text-center pointer-events-none">
+              <div class="text-3xl sm:text-4xl font-bold text-[#f3e7cf] tracking-wide" style="text-shadow: 0 2px 14px rgba(14,10,8,0.92);">
+                Çiftçiler
+              </div>
+              <div class="text-xs sm:text-sm text-[#f3e7cf]/80 mt-2" style="text-shadow: 0 1px 8px rgba(14,10,8,0.9);">
+                Bay Jones · Bayan Jones
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Plain Floating Prompt (no banner, no box) -->
+        <div class="pointer-events-none fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-30">
+          <div
+            class="text-2xl sm:text-3xl font-bold text-white tracking-wider whitespace-nowrap"
+            style="text-shadow: 0 2px 16px rgba(10, 8, 6, 0.95), 0 0 6px rgba(10, 8, 6, 0.9);"
+          >
+            Hangi tarafı seçeceksin?
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game Boxer Inner Thought Bubble (timer stays paused until dismissed) -->
+      <div
+        id="ingame-thought"
+        class="fixed inset-x-0 top-0 hidden flex-col items-center px-4 pt-5 z-30 cursor-pointer"
+      >
+        <div class="w-full max-w-2xl bg-[#ddd1b8]/94 text-[#1f1914] border-2 border-[#3b2f23]/80 rounded-[999px] shadow-2xl px-8 py-4 sm:px-10 sm:py-4.5">
+          <div class="text-center mb-1">
+            <span class="text-[10px] font-bold uppercase tracking-[0.26em] text-[#7a3129]">
+              Boxer
+            </span>
+          </div>
+          <p id="ingame-thought-text" class="bubble-text text-sm sm:text-base leading-snug font-semibold text-center min-h-[2.2rem]"></p>
+          <div class="mt-2 flex justify-center">
+            <button
+              id="btn-thought-ok"
+              class="cursor-pointer px-4 py-0.5 rounded-full bg-[#26211B] text-[#E8DEC8] text-[11px] font-bold tracking-wide hover:bg-[#8C3B32] transition"
+            >
+              Devam Et →
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col items-center gap-1 mt-1 pointer-events-none">
+          <span class="w-3.5 h-3.5 rounded-full bg-[#ddd1b8]/94 border-2 border-[#3b2f23]/80 shadow"></span>
+          <span class="w-2 h-2 rounded-full bg-[#ddd1b8]/88 border-2 border-[#3b2f23]/80 shadow -translate-x-1.5"></span>
+        </div>
+      </div>
+
+      <!-- Persuasion Countdown HUD (bannerless aged-white angular typography) -->
+      <div
+        id="persuasion-hud"
+        class="persuasion-hud fixed inset-x-0 top-0 px-6 py-4 flex items-start justify-between gap-4 pointer-events-none hidden"
+      >
+        <div class="hud-angular text-left">
+          <div class="text-[10px] tracking-[0.26em] text-[#d9ccb2]/85">İKNA EDİLEN</div>
+          <div id="persuasion-count" class="text-xl sm:text-2xl font-bold text-[#f0e7d4]">0 / 8</div>
+        </div>
+
+        <div class="hud-angular text-center">
+          <div class="text-[10px] tracking-[0.28em] text-[#d9ccb2]/85">SAVAŞA KALAN</div>
+          <div id="persuasion-timer" class="text-2xl sm:text-3xl font-bold text-[#f0e7d4] tracking-[0.1em]">01:10</div>
+        </div>
+
+        <div class="hud-angular text-right">
+          <div class="text-[10px] tracking-[0.26em] text-[#d9ccb2]/85">ÇANTA</div>
+          <div id="persuasion-inventory" class="text-sm sm:text-base font-bold text-[#f0e7d4] tracking-[0.06em]">
+            KEMİK: 0 · HAVUÇ: 0 · ELMA: 0
+          </div>
+        </div>
+      </div>
+
+      <!-- Interact Prompt -->
+      <div
+        id="interact-prompt"
+        class="pointer-events-none fixed left-1/2 bottom-28 -translate-x-1/2 bg-[#26211B]/90 border-2 border-[#C89B54] text-[#E8DEC8] px-5 py-2 rounded shadow-xl hidden"
+      >
+        <span id="interact-text" class="text-sm font-bold tracking-wide">[E] Konuş</span>
+      </div>
+
+      <!-- Visual Novel Persuasion Dialogue Overlay -->
+      <div
+        id="dialogue-overlay"
+        class="fixed inset-0 bg-[#26211B] hidden items-stretch justify-between p-4 sm:p-8"
+      >
+        <!-- Shared Zone Background -->
+        <div
+          id="dialogue-bg"
+          class="absolute inset-0 bg-cover bg-center"
+        ></div>
+        <div
+          class="pointer-events-none absolute inset-0"
+          style="background: linear-gradient(90deg, rgba(38,33,27,0.22) 0%, rgba(38,33,27,0.45) 48%, rgba(38,33,27,0.78) 100%);"
+        ></div>
+
+        <!-- Top-Left Hint Toggle (Eye Icon — Hidden by Default) -->
+        <div class="absolute left-4 top-4 sm:left-6 sm:top-6 z-20 flex flex-col items-start gap-2">
+          <button
+            id="btn-toggle-hint"
+            aria-pressed="false"
+            title="Ruh hali ve gereken yaklaşımı göster/gizle"
+            class="cursor-pointer flex items-center gap-2 bg-[#26211B]/90 text-[#E8DEC8] border-2 border-[#C89B54] px-3 py-1.5 rounded shadow-lg hover:bg-[#3a3228] transition text-xs font-bold"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#C89B54]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>İpucu</span>
+          </button>
+
+          <div
+            id="dialogue-hint-panel"
+            class="hidden bg-[#E8DEC8]/95 text-[#26211B] border-2 border-[#26211B] rounded shadow-xl px-3.5 py-2.5 text-xs max-w-[240px]"
+          >
+            <div class="mb-1">
+              <span class="font-bold text-[#8C3B32] uppercase tracking-wider text-[10px] block">Ruh Hali</span>
+              <span id="dialogue-hint-mood" class="font-semibold"></span>
+            </div>
+            <div class="mb-1">
+              <span class="font-bold text-[#5A6643] uppercase tracking-wider text-[10px] block">Gereken Yaklaşım</span>
+              <span id="dialogue-hint-tone" class="font-bold"></span>
+            </div>
+            <div>
+              <span class="font-bold text-[#8B6A42] uppercase tracking-wider text-[10px] block">Gereken Eşya</span>
+              <span id="dialogue-hint-item" class="font-semibold"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Split Layout: Character Portrait (left-center) + Dialogue Panel (right) -->
+        <div class="relative z-10 w-full max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <!-- Character Facing Us (Left-Center) -->
+          <div class="flex-1 flex flex-col items-center justify-center pt-12 md:pt-0">
+            <span
+              id="dialogue-zone"
+              class="mb-2 px-3 py-0.5 rounded text-[11px] uppercase tracking-widest bg-[#26211B]/85 text-[#C89B54] border border-[#8B6A42]"
+            >
+              Ahır
+            </span>
+            <div class="w-56 h-56 sm:w-72 sm:h-72 rounded-md border-4 border-[#E8DEC8] shadow-2xl overflow-hidden bg-[#E8DEC8]">
+              <img id="dialogue-portrait" src="" alt="" class="w-full h-full object-cover" />
+            </div>
+          </div>
+
+          <!-- Right Dialogue Box & 3 Persuasion Choices -->
+          <div class="w-full md:w-[440px] lg:w-[480px] bg-[#E8DEC8]/95 text-[#26211B] border-4 border-[#26211B] rounded-md shadow-2xl p-5">
+            <div class="text-xs uppercase tracking-[0.2em] text-[#8C3B32] font-bold mb-1">
+              Konuşma
+            </div>
+            <h3 id="dialogue-name" class="text-2xl font-bold mb-3 border-b border-[#8B6A42]/40 pb-2"></h3>
+            <p id="dialogue-text" class="text-sm sm:text-base leading-relaxed mb-5 min-h-[4.2rem]"></p>
+
+            <div id="dialogue-choices" class="flex flex-col gap-2.5">
+              <button
+                class="tone-btn cursor-pointer w-full text-left px-4 py-2.5 rounded bg-[#8C3B32] text-[#E8DEC8] font-bold text-sm border-2 border-[#26211B] hover:bg-[#a6463b] transition"
+                data-tone="hard"
+              >
+                1. Sert konuş
+              </button>
+              <button
+                class="tone-btn cursor-pointer w-full text-left px-4 py-2.5 rounded bg-[#C89B54] text-[#26211B] font-bold text-sm border-2 border-[#26211B] hover:bg-[#d8ad66] transition"
+                data-tone="medium"
+              >
+                2. Orta şeker konuş
+              </button>
+              <button
+                class="tone-btn cursor-pointer w-full text-left px-4 py-2.5 rounded bg-[#5A6643] text-[#E8DEC8] font-bold text-sm border-2 border-[#26211B] hover:bg-[#6a7850] transition"
+                data-tone="soft"
+              >
+                3. Çok yumuşak konuş
+              </button>
+            </div>
+
+            <div id="dialogue-result" class="hidden text-center pt-2">
+              <p id="dialogue-result-text" class="text-sm font-bold mb-3"></p>
+              <button
+                id="btn-dialogue-close"
+                class="cursor-pointer w-full py-2.5 rounded bg-[#26211B] text-[#E8DEC8] font-bold text-sm border-2 border-[#C89B54] hover:bg-[#8C3B32] transition"
+              >
+                Çiftliğe Dön
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Novel Final Cutscene Overlay -->
+      <div
+        id="cutscene-overlay"
+        class="fixed inset-0 bg-[#14100c] hidden flex-col justify-between cursor-pointer"
+      >
+        <!-- Cinematic Dark Fade-In Curtain (slower, smoother) -->
+        <div
+          id="cutscene-fade"
+          class="pointer-events-none absolute inset-0 bg-[#0d0a07] z-30 opacity-100 transition-opacity duration-[1450ms] ease-in-out"
+        ></div>
+
+        <!-- Fullscreen 16:9 cutscene background -->
+        <div
+          id="cutscene-bg"
+          class="absolute inset-0 bg-cover bg-center transition-opacity duration-700 ease-in-out"
+        ></div>
+        <!-- Subtle top gradient so top dialogue box pops cleanly -->
+        <div
+          class="pointer-events-none absolute inset-x-0 top-0 h-56"
+          style="background: linear-gradient(to bottom, rgba(24,18,12,0.68), rgba(24,18,12,0));"
+        ></div>
+
+        <!-- Top Compact Cornerless Aged-Parchment Bubble -->
+        <div id="cutscene-bubble-wrap" class="relative z-10 w-full max-w-2xl mx-auto px-4 pt-4 sm:pt-6 flex flex-col items-center">
+          <div class="thought-bubble relative w-full bg-[#ddd1b8]/92 text-[#1f1914] border-2 border-[#3b2f23]/80 rounded-[999px] shadow-2xl px-8 py-4 sm:px-10 sm:py-4.5">
+            <div class="text-center mb-1">
+              <span
+                id="cutscene-speaker"
+                class="text-[10px] font-bold uppercase tracking-[0.26em] text-[#7a3129]"
+              >
+                Domuzlar
+              </span>
+            </div>
+
+            <p id="cutscene-text" class="bubble-text text-sm sm:text-base leading-snug font-semibold text-center min-h-[2.2rem]"></p>
+
+            <div id="cutscene-hint" class="mt-2 flex justify-center">
+              <button
+                id="btn-cutscene-next"
+                class="cursor-pointer px-3.5 py-0.5 rounded-full bg-[#26211B] text-[#E8DEC8] text-[11px] font-bold tracking-wide hover:bg-[#8C3B32] transition"
+              >
+                İleri →
+              </button>
+            </div>
+          </div>
+
+          <!-- Thought bubble dots pointing down toward the characters -->
+          <div class="flex flex-col items-center gap-1 mt-1 pointer-events-none">
+            <span class="w-3.5 h-3.5 rounded-full bg-[#ddd1b8]/92 border-2 border-[#3b2f23]/80 shadow"></span>
+            <span class="w-2 h-2 rounded-full bg-[#ddd1b8]/88 border-2 border-[#3b2f23]/80 shadow -translate-x-1.5"></span>
+          </div>
+        </div>
+
+        <!-- Side Selection Bar (shown at the end of the intro cutscene) -->
+        <div
+          id="cutscene-side-select"
+          class="relative z-10 w-full max-w-2xl mx-auto px-4 pb-7 hidden flex-col items-center gap-3 cursor-default"
+        >
+          <div class="w-full bg-[#26211B]/92 border-2 border-[#C89B54] rounded-md px-5 py-4 text-center shadow-2xl">
+            <div class="text-xs uppercase tracking-[0.22em] text-[#C89B54] font-bold mb-1">
+              Tarafını Seç
+            </div>
+            <p class="text-xs text-[#E8DEC8]/80 mb-3">
+              Sabit müttefiklerin otomatik safında savaşa katılır.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+              <button
+                class="cutscene-side-btn cursor-pointer flex-1 py-3 px-4 rounded bg-[#8C3B32] text-[#E8DEC8] font-bold text-sm border-2 border-[#E8DEC8]/40 hover:bg-[#a6463b] transition"
+                data-side="pigs"
+              >
+                <div class="text-base">Domuzlar</div>
+                <div class="text-[11px] font-normal opacity-85 mt-0.5">Napoleon, Snowball, Squealer, Minimus</div>
+              </button>
+              <button
+                class="cutscene-side-btn cursor-pointer flex-1 py-3 px-4 rounded bg-[#5A6643] text-[#E8DEC8] font-bold text-sm border-2 border-[#E8DEC8]/40 hover:bg-[#6a7850] transition"
+                data-side="farmers"
+              >
+                <div class="text-base">Çiftçiler</div>
+                <div class="text-[11px] font-normal opacity-85 mt-0.5">Bay Jones, Bayan Jones</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pure Black Epilogue Screen (no bubble, plain white text only) -->
+        <div
+          id="cutscene-black-wrap"
+          class="relative z-10 flex-1 w-full hidden flex-col items-center justify-center px-6 text-center"
+        >
+          <div id="cutscene-black-speaker" class="text-xs font-bold uppercase tracking-[0.28em] text-[#C89B54] mb-3"></div>
+          <p id="cutscene-black-text" class="bubble-text text-xl sm:text-2xl text-white font-semibold max-w-2xl leading-relaxed min-h-[3.5rem]"></p>
+        </div>
+
+        <!-- Bottom Borderless Ending Text & Buttons (no box, no banner, no stats) -->
+        <div
+          id="cutscene-actions"
+          class="relative z-10 w-full px-6 pb-9 pt-14 hidden flex-col items-center gap-2 cursor-default text-center"
+          style="background: linear-gradient(to top, rgba(14,10,7,0.88) 0%, rgba(14,10,7,0.48) 55%, rgba(14,10,7,0) 100%);"
+        >
+          <div
+            id="cutscene-end-label"
+            class="text-2xl sm:text-3xl font-bold uppercase tracking-[0.2em] text-[#f3d69d]"
+            style="text-shadow: 0 2px 14px rgba(10, 7, 5, 0.95);"
+          ></div>
+          <p
+            id="cutscene-end-quote"
+            class="bubble-text text-sm sm:text-base italic text-white mt-0.5"
+            style="text-shadow: 0 2px 10px rgba(10, 7, 5, 0.95);"
+          ></p>
+          <div class="mt-4 flex flex-wrap gap-6 justify-center">
+            <button
+              id="btn-cutscene-replay"
+              class="menu-banner-btn cursor-pointer px-6 py-1.5 text-[#E8DEC8] font-bold text-sm tracking-[0.12em]"
+            >
+              Tekrar Oyna
+            </button>
+            <button
+              id="btn-cutscene-menu"
+              class="menu-banner-btn cursor-pointer px-6 py-1.5 text-[#E8DEC8]/90 font-semibold text-sm tracking-[0.12em]"
+            >
+              Başlangıç Ekranı
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Temporary Battle Status Toast -->
+      <div
+        id="toast"
+        class="pointer-events-none fixed left-1/2 top-24 -translate-x-1/2 bg-[#26211B]/90 text-[#E8DEC8] border border-[#C89B54] px-4 py-1.5 rounded text-sm font-bold opacity-0 transition-opacity duration-200"
+      ></div>
+    </div>
+
+  </body>
+</html>
+
