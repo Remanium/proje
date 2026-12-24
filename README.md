@@ -1,7 +1,7 @@
 # Hayvan Çiftliği
 
 Link: https://remanium.github.io/proje/
-Hazırlayan: [24yöbi1017 Yağız Mert Çoşar]
+Hazırlayan: 24yöbi1017 Yağız Mert Çoşar
 
 ## Fikir
 *Hayvan Çiftliği* kitabından esinlenen, tarayıcıda çalışan **first-person 3D** bir karar, ikna ve meydan savaşı oyunudur. Oyuncu **Boxer** olarak iki taraf arasında seçim yapar (**Domuzlar** veya **Çiftçiler**), süre dolana kadar çiftlikteki hayvanları ikna etmeye çalışır ve ardından kendi safındaki orduyla meydan savaşına girer. Hangi taraf kazanırsa kazansın gerçek kazanan ana karakter (Boxer) değildir.
@@ -14,7 +14,7 @@ Hazırlayan: [24yöbi1017 Yağız Mert Çoşar]
 - **Taraf seçimi ve düşünce balonu:** Oyuna girildiğinde ekran ikiye bölünür (sol kırmızı Domuzlar, sağ yeşil Çiftçiler); fare hangi tarafa giderse 3D kamera o yöne döner ve sol tıkla seçim yapılır. Boxer'ın düşünce balonu kapanana kadar hazırlık süresi başlamaz.
 
 ## Görsel dil
-- **Tarz ve neden bu tarz:** Sıcak ama hafif kirli, yaşanmışlık hissi veren **pastoral çiftlik** havası ve koyu mürekkep çizgili **yarı-gerçekçi yağlıboya/illüstrasyon** tarzı kullanılmıştır. [Çiftlik temasıyla uyum göstermesi için bu tarz kirli ve pastoral bir tasarım seçtim.]
+- **Tarz ve neden bu tarz:** Sıcak ama hafif kirli, yaşanmışlık hissi veren **pastoral çiftlik** havası ve koyu mürekkep çizgili **yarı-gerçekçi yağlıboya/illüstrasyon** tarzı kullanılmıştır. Çiftlik temasıyla uyum göstermesi için bu tarz kirli ve pastoral bir tasarım seçtim.
 - **Renkler ve yazı tipleri:**
   - Sıcak toprak / saman sarısı: `#C89B54`, `#8B6A42`
   - Ahır kırmızısı (soluk): `#8C3B32`
@@ -23,7 +23,7 @@ Hazırlayan: [24yöbi1017 Yağız Mert Çoşar]
   - Koyu kömür / gölge: `#26211B`
   - Kodda kullanılan yazı tipleri (sistem fontları): `Book Antiqua`, `Palatino Linotype`, `Georgia`, `Bahnschrift`, `Franklin Gothic Medium`, `Arial Narrow`, `Consolas`, `monospace`.
 - **Görsellerimi nasıl ürettim:** `PROJE.md` planına göre görseller **Google Flow** ile `Pigs_and_farmers_at_dusk.jpeg` ve `Farm_animals_inside_barn_18b471e3.jpg` referans alınarak üretilmiştir (`difficulty-board.jpg` zorluk seçimi panosu ise Antigravity'nin `image-generator` aracıyla üretilmiştir).
-  - Stil cümlem: [koyu mürekkep taramalı, yarı-gerçekçi yağlıboya dokulu, toprak tonlarında ve hafif kirli pastoral çiftlik tarzı]
+  - Stil cümlem: koyu mürekkep taramalı, yarı-gerçekçi yağlıboya dokulu, toprak tonlarında ve hafif kirli pastoral çiftlik tarzı
   - Örnek bir prompt (`PROJE.md`'den):
     > *Wide 16:9 visual novel background illustration matching the exact wooden barn architecture, cross-hatched dark ink linework, warm amber lantern light, and gritty painterly style of Farm_animals_inside_barn_18b471e3.jpg. Empty weathered wooden barn interior with heavy timber rafters, slatted stalls, golden hay bales, scattered straw on dirt floor, and a single glowing oil lantern resting on a wooden crate casting soft warm shadows. No characters or animals. Left-center area open for a standing character facing the camera; right side darker and slightly calmer/uncluttered for an overlaid dialogue panel; top-left corner clean for a small mood icon. Rich amber, umber and muted barn wood tones, no text, no UI boxes.*
 
@@ -54,17 +54,17 @@ Hazırlayan: [24yöbi1017 Yağız Mert Çoşar]
 - `public/assets/`: 25 adet `.jpg` görsel ve 8 adet `.mp3` ses dosyası (`american-venom.mp3`, `horse-voice.mp3`, `pig-grunt.mp3`, `sfx-dog.mp3`, `sfx-donkey.mp3`, `sfx-guillotine.mp3`, `sfx-raven.mp3`, `sfx-sheep.mp3`).
 
 ## Yapay zekâ ile nasıl çalıştım
-- **Kullandığım araçlar:** [Google Antigravity, Google Flow]
+- **Kullandığım araçlar:** Google Antigravity, Google Flow
 - **En çok işe yarayan üç prompt:**
-  1. [First-person Boxer, pastoral renkler, domuz toslaması / at çiftesi / çiftçi tırpanı.]
-  2. [Girilebilen ahır, elma ağacı, kemik/havuç/elma mekaniği, bölge bazlı arka planlar ve göz simgeli ruh hali ipucu.]
-  3. [Domuzlar zaferi giyotin idam sahnesi + siyah ekranda giyotin sesi; çiftçiler zaferi "Savaştan 2 saat sonra..." + ahırda kilitli sahne ve siyah ekranda Bay/Bayan Jones konuşması.]
-- **Ajanın yanlış yaptığı ve benim düzelttiğim bir şey:** [Sayfa yenilenirken stilsiz HTML parlaması (FOUC) çıkıyordu, gizli açılış + yumuşak geçiş eklettim.]
-- **İlk hâlden son hâle yaptığım en önemli tasarım değişikliği ve nedeni:** [İlk planda ara sahneler 6–8 saniyelik tam akış video olacaktı; Türkçe metinlerin okunması ve kontrolün oyuncuda kalması için görsel roman tarzı statik kareler + düşünce balonu / siyah ekran diyaloglarına çevirdim. Bunun nedeni de sahneleri daha vurucu yapma isteğimdi.]
-- **Yapay zekânın önerdiği ama kabul etmediğim bir şey ve nedeni:** [Domuzlar zaferi sahnesine eklenen dinamik kazanan-taraf portre sırası sahnenin sinematik bütünlüğünü bozduğu için kaldırıldı; yerine giyotin idam sahnesi konuldu. Bunun sebebi de daha sinematik durmasını istememdi. ]
+  1. First-person Boxer, pastoral renkler, domuz toslaması / at çiftesi / çiftçi tırpanı.
+  2. Girilebilen ahır, elma ağacı, kemik/havuç/elma mekaniği, bölge bazlı arka planlar ve göz simgeli ruh hali ipucu.
+  3. Domuzlar zaferi giyotin idam sahnesi + siyah ekranda giyotin sesi; çiftçiler zaferi "Savaştan 2 saat sonra..." + ahırda kilitli sahne ve siyah ekranda Bay/Bayan Jones konuşması.
+- **Ajanın yanlış yaptığı ve benim düzelttiğim bir şey:** Sayfa yenilenirken stilsiz HTML parlaması (FOUC) çıkıyordu, gizli açılış + yumuşak geçiş eklettim.
+- **İlk hâlden son hâle yaptığım en önemli tasarım değişikliği ve nedeni:** İlk planda ara sahneler 6–8 saniyelik tam akış video olacaktı; Türkçe metinlerin okunması ve kontrolün oyuncuda kalması için görsel roman tarzı statik kareler + düşünce balonu / siyah ekran diyaloglarına çevirdim. Bunun nedeni de sahneleri daha vurucu yapma isteğimdi.
+- **Yapay zekânın önerdiği ama kabul etmediğim bir şey ve nedeni:** Domuzlar zaferi sahnesine eklenen dinamik kazanan-taraf portre sırası sahnenin sinematik bütünlüğünü bozduğu için kaldırıldı; yerine giyotin idam sahnesi konuldu. Bunun sebebi de daha sinematik durmasını istememdi. 
 
 ## Zorluklar ve öğrendiklerim
-[Süre yönetimi ve promt verirken istediğim şeyleri net şekilde ifade etmeye çalışmak yaşadığım zorluklardı. Öğrendiğim en önemli şey oyun yapmanın çokta basit olmamasıydı. Daha yaratıcı olmam gerektiğini de öğrendim ayrıca bunun yanında.]
+Süre yönetimi ve promt verirken istediğim şeyleri net şekilde ifade etmeye çalışmak yaşadığım zorluklardı. Öğrendiğim en önemli şey oyun yapmanın çokta basit olmamasıydı. Daha yaratıcı olmam gerektiğini de öğrendim ayrıca bunun yanında.
 
 ## Kaynaklar ve lisanslar
 - **Yazı tipleri:** Sistem fontları kullanıldı (`Book Antiqua`, `Palatino Linotype`, `Georgia`, `Bahnschrift`, `Franklin Gothic Medium`, `Arial Narrow`, `Consolas`).
